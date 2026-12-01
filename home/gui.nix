@@ -171,16 +171,51 @@
   };
 
   programs.zen-browser = {
+
     enable = true;
     setAsDefaultBrowser = true;
+
+    nativeMessagingHosts = [ pkgs.tridactyl-native ];
+
+    policies.ExtensionSettings = {
+      # uBlock Origin
+      "uBlock0@raymondhill.net".installation_mode = "force_installed";
+      # I still don't care about cookies
+      "idcac-pub@guus.ninja".installation_mode = "force_installed";
+      # Refined GitHub
+      "{a4c4eda4-fb84-4a84-b4a1-f7c1cbf2a1ad}".installation_mode = "force_installed";
+      # Return YouTube Dislike
+      "{762f9885-5a13-4abd-9c77-433dcd38b8fd}".installation_mode = "force_installed";
+      # Zhongwen
+      "{dedb3663-6f13-4c6c-bf0f-5bd111cb2c79}".installation_mode = "force_installed";
+      # official Tridactyl without new tab override
+      "tridactyl.vim.betas.nonewtab@cmcaine.co.uk" = {
+        install_url = "https://tridactyl.cmcaine.co.uk/betas/nonewtab/tridactyl_no_new_tab_beta-latest.xpi";
+        installation_mode = "force_installed";
+      };
+    };
+
   };
+
+  xdg.configFile."tridactyl/tridactylrc".text = ''
+    sanitise tridactyllocal tridactylsync
+    smoothscrollwizard
+    unbind <C-f>
+    unbindurl rlw-nuc:8888 c
+    unbindurl rlw-nuc:8888 h
+    unbindurl rlw-nuc:8888 i
+    unbindurl rlw-nuc:8888 n
+    unbindurl rlw-nuc:8888 o
+    unbindurl rlw-nuc:8888 p
+    unbindurl rlw-nuc:8888 r
+    unbindurl rlw-nuc:8888 t
+  '';
 
   programs.zathura = {
     enable = true;
   };
 
   programs.brave-origin.enable = true;
-  programs.chromium.enable = true;
 
   programs.emacs = {
     enable = true;
@@ -214,15 +249,12 @@
     tela-icon-theme
     adwaita-icon-theme
     filezilla
-    kid3
     kdePackages.kdenlive
-    faugus-launcher
     tor-browser
     gnucash
     blender
     gimp
     signal-desktop
-    overskride
     libsForQt5.qt5ct
     kdePackages.qt6ct
     heroic
