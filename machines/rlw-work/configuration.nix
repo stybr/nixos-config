@@ -5,7 +5,7 @@
 
   # systemd unit for automatically backup roam database to git repo
   home-manager.users.stybr.imports = [ ../../home/roam-backup.nix ];
-
+  services.fprintd.enable = true;
   clan.core.networking.targetHost = "root@localhost";
 
   # main ssh key for GitHub and other
