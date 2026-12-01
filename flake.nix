@@ -80,17 +80,36 @@
             };
           };
 
+          user-root = {
+            module = {
+              name = "users";
+              input = "clan-core";
+            };
+            roles.default.machines.rlw-work = { };
+            roles.default.machines.rlw-nuc = { };
+            roles.default.machines.rlw-center = { };
+            roles.default.machines.rlw-ziggy = { };
+            roles.default.settings = {
+              user = "root";
+              prompt = true;
+              share = true;
+              groups = [ ];
+            };
+          };
+
           user-stybr = {
             module = {
               name = "users";
               input = "clan-core";
             };
+            roles.default.machines.rlw-work = { };
             roles.default.machines.rlw-nuc = { };
             roles.default.machines.rlw-center = { };
             roles.default.machines.rlw-ziggy = { };
             roles.default.settings = {
               user = "stybr";
               prompt = true;
+              share = true;
             };
           };
 
