@@ -219,6 +219,7 @@
               ./modules/monitoring.nix
               ./modules/torrent.nix
               ./modules/calendar.nix
+              ./modules/searxng.nix
             ];
           };
 
