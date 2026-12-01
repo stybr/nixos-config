@@ -38,6 +38,7 @@
       lowerDisplayRefreshRateOnBattery = true;
       batteryProfileName = "0";
       acProfileName = "2";
+      enableFprint = true;
       barConfigs = [
         {
           id = "default";
