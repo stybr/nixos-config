@@ -201,14 +201,6 @@
     sanitise tridactyllocal tridactylsync
     smoothscrollwizard
     unbind <C-f>
-    unbindurl rlw-nuc:8888 c
-    unbindurl rlw-nuc:8888 h
-    unbindurl rlw-nuc:8888 i
-    unbindurl rlw-nuc:8888 n
-    unbindurl rlw-nuc:8888 o
-    unbindurl rlw-nuc:8888 p
-    unbindurl rlw-nuc:8888 r
-    unbindurl rlw-nuc:8888 t
   '';
 
   programs.zathura = {
