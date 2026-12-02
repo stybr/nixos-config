@@ -7,6 +7,7 @@
   home-manager.users.stybr.imports = [ ../../home/roam-backup.nix ];
   services.fprintd.enable = true;
   security.pam.services.login.fprintAuth = false;
+  powerManagement.resumeCommands = "systemctl kill -s KILL fprintd.service || true";
   clan.core.networking.targetHost = "root@localhost";
 
   # main ssh key for GitHub and other
