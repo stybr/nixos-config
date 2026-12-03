@@ -7,6 +7,8 @@
 
 {
 
+  hardware.facter.detected.dhcp.enable = false;
+
   clan.core.vars.generators.wifi = {
     share = true;
     prompts.env = {
