@@ -34,6 +34,15 @@
     startWithUserSession = "graphical";
   };
 
+  programs.rbw = {
+    enable = true;
+    settings = {
+      email = "antonin@stybr.com";
+      base_url = "https://rlw-nuc.vimba-trench.ts.net:8443";
+      pinentry = pkgs.pinentry-qt;
+    };
+  };
+
   programs.ghostty.enable = true;
   programs.cava.enable = true;
   programs.mpv.enable = true;
