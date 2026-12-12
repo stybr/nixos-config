@@ -78,6 +78,7 @@
     ardour
     zrythm
     lmms
+    rstudio
   ];
 
 }
