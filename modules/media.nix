@@ -44,6 +44,7 @@
   virtualisation.oci-containers.containers.tidarr = {
     image = "docker.io/cstaelen/tidarr";
     ports = [ "8484:8484" ];
+    pull = "newer";
     environment = {
       PUID = "1000";
       PGID = "2000";
