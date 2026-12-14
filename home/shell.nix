@@ -109,8 +109,16 @@ in
     };
 
     functions.ydar = {
-      description = "Stáhne audioknihu z mujrozhlas.cz do Autor/Název knihy/";
+      description = "Stáhne audioknihu z mujrozhlas.cz na rlw-nuc do /data/audio/rozhlas/Autor/Název knihy/";
       body = ''
+        # Stahuje se vždy přímo na rlw-nuc: když funkci spustíš jinde, pošle ji
+        # přes ssh na rlw-nuc se stejnými argumenty (výstup vidíš u sebe)
+        if test $hostname != rlw-nuc
+            ssh -t rlw-nuc ydar (string escape -- $argv)
+            return
+        end
+        pushd /data/audio/rozhlas; or return 1
+
         # Šablony: složka Autor/Název knihy a číslo dílu. Číslo se bere ze skutečného
         # čísla dílu (episode_number), ne z pořadí v playlistu, aby chybějící díl
         # na webu neposunul číslování; když chybí, použije se 1.
@@ -156,15 +164,26 @@ in
         set -a opts --exec 'after_move:${audioTags}/bin/audio-tags %(filepath)q %(book_subtitle|)q'
 
         yt-dlp $opts $argv
+        set -l st $status
+        popd
+        return $st
       '';
     };
 
     functions.ydpod = {
-      description = "Stáhne podcast z RSS feedu do aktuální složky";
+      description = "Stáhne podcast z RSS feedu na rlw-nuc do /data/audio/podcasts/Název/";
       body = ''
-        # Stáhne podcast z RSS feedu do aktuální složky: epizody s tagy a obrázkem,
-        # cover.jpg a desc.txt podcastu. .archive-file hlídá už stažené epizody.
+        # Stáhne podcast z RSS feedu na rlw-nuc do /data/audio/podcasts/<Název>/:
+        # epizody s tagy a obrázkem, cover.jpg a desc.txt podcastu.
+        # .archive-file hlídá už stažené epizody.
         # Použití: ydpod URL_RSS [další volby yt-dlp]
+        # Stahuje se vždy přímo na rlw-nuc: když funkci spustíš jinde, pošle ji
+        # přes ssh na rlw-nuc se stejnými argumenty (výstup vidíš u sebe)
+        if test $hostname != rlw-nuc
+            ssh -t rlw-nuc ydpod (string escape -- $argv)
+            return
+        end
+
         set -l rss (curl -sL $argv[1] | string collect); or return 1
 
         # Údaje o podcastu přímo z RSS (yt-dlp je nečte); unesc převede XML/HTML
@@ -175,6 +194,11 @@ in
         set -l lang (string match -rg '<language>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</language>' -- $rss | $unesc)
         set -l cover (string match -rg '<itunes:image href="([^"]*)"' -- $rss | $unesc)
         set -l desc (string match -rg '(?s)<description>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</description>' -- $rss | string collect | $unesc | string collect)
+
+        # Složka podcastu podle jeho názvu v RSS (lomítka -> pomlčky)
+        set -l title (string match -rg '<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>' -- $rss | $unesc | string replace -a / -)
+        test -n "$title"; or begin; echo "ydpod: v RSS chybí název podcastu" >&2; return 1; end
+        mkdir -p "/data/audio/podcasts/$title"; and pushd "/data/audio/podcasts/$title"; or return 1
 
         # Kontrola: vypíše, co se z RSS vytáhlo, a varuje, když něco chybí
         # nebo v tom zůstalo XML/HTML (= nestandardní feed, zkontroluj tagy)
@@ -198,6 +222,11 @@ in
         test -n "$genre"; and set -a meta -metadata (string escape -- "genre=$genre")
         test -n "$lang"; and set -a meta -metadata (string escape -- "language=$lang")
 
+        # Datum vydání: RRRR-MM-DD, a když RSS uvádí i čas, tak s časem (UTC),
+        # aby se správně seřadily díly vydané v jeden den (dvojtečky v čase nejdou
+        # zapsat přímo, yt-dlp je bere jako oddělovač, proto -, pak nahradit za :)
+        # (u mp3 ffmpeg z data s časem uloží jen rok, proto ho po stažení
+        # dopíše mutagen v --exec na konci)
         # Koncovka podle skutečného formátu audia: některé feedy uvádějí mp3, ale
         # posílají m4a. Stáhne se jako .mp4 a -x pak zjistí skutečný kodek a uloží
         # .mp3 nebo .m4a (audio se jen kopíruje, nepřevádí)
@@ -207,6 +236,8 @@ in
           --parse-metadata 'video:%(x|mp4)s:(?P<ext>.+)' \
           --parse-metadata '%(playlist_title)s:%(meta_album)s' \
           --parse-metadata '%(upload_date>%Y-%m-%d)s:%(meta_date)s' \
+          --parse-metadata '%(timestamp>%Y-%m-%dT%H-%M-%S)s:(?P<meta_date>\d.+)' \
+          --replace-in-metadata meta_date 'T(\d\d)-(\d\d)-(\d\d)$' 'T\1:\2:\3' \
           --replace-in-metadata description '<br ?/?>\n?|</p>\s*<p>' '\n' \
           --replace-in-metadata description '<[^>]+>' "" \
           --replace-in-metadata description '&nbsp;' ' ' \
@@ -216,7 +247,11 @@ in
           --parse-metadata 'description:(?s)(?P<meta_comment>.+)' \
           --ppa "Metadata:$meta" \
           --embed-metadata --embed-thumbnail \
+          --exec 'after_move:case %(filepath)q in *.mp3) ${pkgs.python3.withPackages (p: [ p.mutagen ])}/bin/python3 -c "import sys; from mutagen.id3 import ID3, TDRC; t = ID3(sys.argv[1]); t.setall(\"TDRC\", [TDRC(encoding=3, text=sys.argv[2])]) if len(sys.argv) > 2 else None; t.save()" %(filepath)q %(meta_date|)q;; esac' \
           $argv
+        set -l st $status
+        popd
+        return $st
       '';
     };
 
