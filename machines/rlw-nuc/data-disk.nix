@@ -52,10 +52,21 @@
     ];
   };
 
+  fileSystems."/data/audio" = {
+    device = "/dev/mapper/data";
+    fsType = "btrfs";
+    options = [
+      "subvol=@audio"
+      "noatime"
+      "nofail"
+    ];
+  };
+
   systemd.tmpfiles.rules = [
     "d /data/music 2770 root media - -"
     "d /data/games 2770 root media - -"
     "d /data/books 2770 root media - -"
+    "d /data/audio 2770 root media - -"
   ];
 
   services.nfs.server = {
