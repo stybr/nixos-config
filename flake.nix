@@ -221,6 +221,7 @@
               ./modules/calendar.nix
               ./modules/searxng.nix
               ./modules/vaultwarden.nix
+              ./modules/audiobookshelf.nix
             ];
           };
 
