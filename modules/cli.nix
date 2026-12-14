@@ -111,7 +111,6 @@
     wget
     wl-clipboard
     xdg-user-dirs
-    yazi
     yt-dlp
     zellij
     zsh
