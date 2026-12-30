@@ -55,8 +55,19 @@
     volumes = [
       "/data/music:/music"
       "/var/lib/tidarr:/shared"
+      "/etc/tidarr/beets-config.yml:/shared/beets-config.yml:ro"
     ];
   };
+
+  environment.etc."tidarr/beets-config.yml".text = ''
+    plugins: lastgenre
+    import:
+        write: yes
+        copy: no
+        move: no
+        quiet_fallback: asis
+        log: /shared/beets/beet.log
+  '';
 
   systemd.tmpfiles.rules = [
     "d /var/lib/tidarr 0750 stybr media - -"
