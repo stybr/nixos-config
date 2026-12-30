@@ -60,7 +60,7 @@
   };
 
   environment.etc."tidarr/beets-config.yml".text = ''
-    plugins: lastgenre
+    plugins: lastgenre musicbrainz
     per_disc_numbering: yes
     import:
         write: yes
