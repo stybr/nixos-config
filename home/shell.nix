@@ -109,7 +109,7 @@ in
     };
 
     functions.ydar = {
-      description = "Stáhne audioknihu z mujrozhlas.cz na rlw-nuc do /data/audio/rozhlas/Autor/Název knihy/";
+      description = "Stáhne audioknihu z mujrozhlas.cz na rlw-nuc do /data/audio/rozhlas/Autor/Název knihy/ (-a \"Autor\", když ho web neuvádí; -n názvy dílů z webu)";
       body = ''
         # Stahuje se vždy přímo na rlw-nuc: když funkci spustíš jinde, pošle ji
         # přes ssh na rlw-nuc se stejnými argumenty (výstup vidíš u sebe)
@@ -117,6 +117,14 @@ in
             ssh -t rlw-nuc ydar (string escape -- $argv)
             return
         end
+
+        # -a "Autor": ruční autor pro pořady, které ho v názvu dílu neuvádějí
+        # (Střípky z archivu: jen "Krysař" místo "Viktor Dyk: Krysař"); ostatní
+        # argumenty (URL, přepínače yt-dlp) jdou beze změny dál do yt-dlp
+        # -n: název stopy "1. Název dílu z webu" místo "1. díl" (pro knihy,
+        # jejichž díly mají vlastní názvy, např. Staré pověsti české)
+        argparse --ignore-unknown 'a/autor=' 'n/nazvy' -- $argv; or return 1
+
         pushd /data/audio/rozhlas; or return 1
 
         # Šablony: složka Autor/Název knihy a číslo dílu. Číslo se bere ze skutečného
@@ -142,7 +150,30 @@ in
         set -a opts --parse-metadata "$num. díl:%(meta_title)s"
         set -a opts --parse-metadata '%(chapter,title)s:^(?P<meta_artist>[^:]+): (?P<meta_album>.+?)(?:\. (?P<book_subtitle>.+))?$'
 
-        # Popis v tazích (description i synopsis): pryč obecná reklama Vltavy, HTML -> text
+        # Když regex výše album nenajde (název dílu bez "Autor: "), vezme se
+        # název playlistu, stejně jako u složky; jinak zůstane album z regexu
+        set -a opts --parse-metadata '%(meta_album,playlist_title,title)s:%(meta_album)s'
+
+        # Autor z -a přepíše ten z regexu. Je zabalený jako výchozí hodnota
+        # neexistujícího pole, protože jednoslovný autor ("Kosmas") by yt-dlp
+        # jinak bral jako název pole a zapsal "NA"
+        if set -q _flag_autor
+            set -a opts --parse-metadata "%(ydar_autor|$_flag_autor)s:%(meta_artist)s"
+        end
+
+        # S -n přepíše název stopy "N. díl" z výše na "N. Název dílu z webu".
+        # Když název dílu začíná přesně názvem playlistu a ": " ("Anglické listy:
+        # První dojmy"), tahle předpona se odstraní; jinak zůstane beze změny.
+        # Do regexu jde "playlist\nnázev dílu"; (?P=ydar_pl) je zpětný odkaz,
+        # takže předpona musí odpovídat názvu playlistu znak po znaku
+        if set -q _flag_nazvy
+            set -a opts --parse-metadata "%(playlist_title|)s"\n'%(title)s:^(?P<ydar_pl>.+)?\n(?:(?P=ydar_pl): )?(?P<ydar_dil>.*)$'
+            set -a opts --parse-metadata "$num. %(ydar_dil,title)s:%(meta_title)s"
+        end
+
+        # Popis v tazích (description i synopsis): pryč windowsové konce řádků (\r,
+        # např. Střípky z archivu), obecná reklama Vltavy, HTML -> text
+        set -a opts --replace-in-metadata description '\r' ""
         set -a opts --replace-in-metadata description '(?s)^<p>Máte rádi mluvené slovo.*' ""
         set -a opts --replace-in-metadata description '<br ?/?>\n?|</p>\s*<p>' '\n'
         set -a opts --replace-in-metadata description '<[^>]+>' ""
@@ -157,7 +188,7 @@ in
 
         # desc.txt: anotaci z playlistu převede z HTML na text a přesune do složky knihy;
         # u samostatného dílu (bez playlistu) zapíše jeho už vyčištěný popis
-        set -a opts --exec 'after_move:d=$(dirname %(filepath)q); if [ -f desc.description ]; then sed -Ez -e "s#<br ?/?>\n?#\n#g" -e "s#</p>\s*<p>#\n#g" -e "s#<[^>]+>##g" -e "s#&nbsp;# #g" -e "s#&amp;#\&#g" -e "s#[ \t]+\n#\n#g" -e "s#\n{3,}#\n\n#g" -e "s#^\s+|\s+\$##g" desc.description > "$d/desc.txt" && echo >> "$d/desc.txt" && rm desc.description; elif [ -z %(playlist_index|)q ] && [ ! -e "$d/desc.txt" ]; then printf "%%s\n" %(description)q > "$d/desc.txt"; fi; true'
+        set -a opts --exec 'after_move:d=$(dirname %(filepath)q); if [ -f desc.description ]; then sed -Ez -e "s#\r##g" -e "s#<br ?/?>\n?#\n#g" -e "s#</p>\s*<p>#\n#g" -e "s#<[^>]+>##g" -e "s#&nbsp;# #g" -e "s#&amp;#\&#g" -e "s#[ \t]+\n#\n#g" -e "s#\n{3,}#\n\n#g" -e "s#^\s+|\s+\$##g" desc.description > "$d/desc.txt" && echo >> "$d/desc.txt" && rm desc.description; elif [ -z %(playlist_index|)q ] && [ ! -e "$d/desc.txt" ]; then printf "%%s\n" %(description)q > "$d/desc.txt"; fi; true'
 
         # Podtitulek (m4a freeform SUBTITLE / mp3 TIT3) a rok nahrávky z desc.txt;
         # musí běžet až po exec výše, který desc.txt vytváří
