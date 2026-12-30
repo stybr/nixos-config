@@ -121,9 +121,6 @@
       dankscale.enable = true;
     };
 
-    #quickshell.package = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.quickshell;
-    quickshell.package = pkgs.quickshell;
-
     systemd = {
       enable = true;
       restartIfChanged = true;
