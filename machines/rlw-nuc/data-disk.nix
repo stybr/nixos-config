@@ -23,6 +23,17 @@
     games UUID=9b7ce727-537c-4408-8431-d856211e3e34 ${config.clan.core.vars.generators.games-disk.files.key.path} luks,nofail
   '';
 
+  fileSystems."/mnt/data-root" = {
+    device = "/dev/mapper/data";
+    fsType = "btrfs";
+    options = [
+      "subvolid=5"
+      "noatime"
+      "nofail"
+    ];
+
+  };
+
   fileSystems."/data/music" = {
     device = "/dev/mapper/data";
     fsType = "btrfs";
