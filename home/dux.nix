@@ -54,8 +54,18 @@
             # "dankPomodoroTimer"
             # "workspaceSwitcher"
             {
-              id = "network_speed_monitor";
-              compactMode = true;
+              id = "sysmon";
+              popout = "processes";
+              metrics = [
+                {
+                  device = "net";
+                  vals = [
+                    "down"
+                    "up"
+                  ];
+                  compact = true;
+                }
+              ];
             }
             "focusedWindow"
           ];
@@ -71,8 +81,20 @@
             "dankKDEConnect"
             "systemTray"
             "clipboard"
-            "cpuUsage"
-            "memUsage"
+            {
+              id = "sysmon";
+              popout = "processes";
+              metrics = [
+                {
+                  device = "cpu";
+                  vals = [ "usage" ];
+                }
+                {
+                  device = "memory";
+                  vals = [ "used" ];
+                }
+              ];
+            }
             "notificationButton"
             "battery"
             "controlCenterButton"
