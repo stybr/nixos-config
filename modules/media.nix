@@ -61,6 +61,7 @@
 
   environment.etc."tidarr/beets-config.yml".text = ''
     plugins: lastgenre
+    per_disc_numbering: yes
     import:
         write: yes
         copy: no
@@ -76,6 +77,7 @@
   systemd.services.podman-tidarr = {
     requires = [ "data-music.mount" ];
     after = [ "data-music.mount" ];
+    restartTriggers = [ config.environment.etc."tidarr/beets-config.yml".source ];
   };
 
   systemd.services.navidrome = {
