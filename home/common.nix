@@ -31,16 +31,17 @@
     enable = true;
   };
 
-  # programs.beets = {
-  #   enable = true;
-  #   settings = {
-  #     directory = "~/Music/beets";
-  #     library = "~/Music/beets/library.db";
-  #     import = {
-  #       copy = false;
-  #     };
-  #   };
-  # };
+  programs.beets = {
+    enable = true;
+    settings = {
+      directory = "/data/music";
+      plugins = [ "tidal" ];
+      per_disc_numbering = true;
+      import = {
+        copy = false;
+      };
+    };
+  };
 
   programs.git = {
     enable = true;

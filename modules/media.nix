@@ -55,20 +55,20 @@
     volumes = [
       "/data/music:/music"
       "/var/lib/tidarr:/shared"
-      "/etc/tidarr/beets-config.yml:/shared/beets-config.yml:ro"
+      # "/etc/tidarr/beets-config.yml:/shared/beets-config.yml:ro"
     ];
   };
 
-  environment.etc."tidarr/beets-config.yml".text = ''
-    plugins: lastgenre musicbrainz
-    per_disc_numbering: yes
-    import:
-        write: yes
-        copy: no
-        move: no
-        quiet_fallback: asis
-        log: /shared/beets/beet.log
-  '';
+  # environment.etc."tidarr/beets-config.yml".text = ''
+  #   plugins: lastgenre musicbrainz
+  #   per_disc_numbering: yes
+  #   import:
+  #       write: yes
+  #       copy: no
+  #       move: no
+  #       quiet_fallback: asis
+  #       log: /shared/beets/beet.log
+  # '';
 
   systemd.tmpfiles.rules = [
     "d /var/lib/tidarr 0750 stybr media - -"
@@ -77,7 +77,7 @@
   systemd.services.podman-tidarr = {
     requires = [ "data-music.mount" ];
     after = [ "data-music.mount" ];
-    restartTriggers = [ config.environment.etc."tidarr/beets-config.yml".source ];
+    # restartTriggers = [ config.environment.etc."tidarr/beets-config.yml".source ];
   };
 
   systemd.services.navidrome = {
