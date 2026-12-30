@@ -17,6 +17,7 @@
       MusicFolder = "/data/music";
       Port = 4533;
       Address = "0.0.0.0";
+      DefaultPlaylistPublicVisibility = true;
     };
 
   };
@@ -48,6 +49,7 @@
     environment = {
       PUID = "1000";
       PGID = "2000";
+      M3U_BASEPATH_FILE = "..";
     };
     environmentFiles = [ config.clan.core.vars.generators.tidarr.files.env.path ];
     volumes = [
