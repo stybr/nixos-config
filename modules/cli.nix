@@ -107,7 +107,6 @@
     unzip
     usbutils
     uv
-    ventoy
     wget
     wl-clipboard
     xdg-user-dirs
