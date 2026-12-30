@@ -31,16 +31,16 @@
     enable = true;
   };
 
-  programs.beets = {
-    enable = true;
-    settings = {
-      directory = "~/Music/beets";
-      library = "~/Music/beets/library.db";
-      import = {
-        copy = true;
-      };
-    };
-  };
+  # programs.beets = {
+  #   enable = true;
+  #   settings = {
+  #     directory = "~/Music/beets";
+  #     library = "~/Music/beets/library.db";
+  #     import = {
+  #       copy = false;
+  #     };
+  #   };
+  # };
 
   programs.git = {
     enable = true;
